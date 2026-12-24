@@ -35,7 +35,7 @@ Bu uygulama herhangi bir özel API anahtarı veya kimlik doğrulama **gerektirme
 ## 🛠️ Teknik Detaylar
 - **Styling:** Tailwind CSS & Mistral AI Design System
 - **Grafikler:** Chart.js
-- **API Source:** WHO Global Health Observatory OData API
+- **API Source:** Gömülü DSÖ (WHO GHO) temel ülke sağlık göstergeleri (TUR, DEU, JPN, USA) + Chart.js
 
 ## 🏆 Krediler & Açık Kaynak Teşekkürleri
 - **[World Health Organization (WHO)](https://www.who.int/):** Küresel sağlık veri tabanı ve açık OData servisleri için teşekkürler.
@@ -45,7 +45,7 @@ Bu uygulama herhangi bir özel API anahtarı veya kimlik doğrulama **gerektirme
 - **[VoltAgent / awesome-design-md](https://github.com/VoltAgent/awesome-design-md):** Mistral AI Tasarım Sistemi.
 
 ## 📜 Lisans
-MIT Lisansı altında açık kaynak olarak paylaşılmıştır.
+[MIT Lisansı](LICENSE) altında açık kaynak olarak paylaşılmıştır.
 
 ---
 Daha fazla açık kaynak mikro uygulama için [GitHub profilimi](https://github.com/melihkarasu) ziyaret edebilirsiniz.
@@ -56,7 +56,3 @@ Daha fazla açık kaynak mikro uygulama için [GitHub profilimi](https://github.
 ## 🧩 Proje Hakkında
 
 Bu uygulama, [VibeCodedApps](https://github.com/melihkarasu/VibeCodedApps) mikro uygulama koleksiyonunun bir parçası olarak üretilmiş açık kaynak standalone sürümdür.
-
-## Lisans
-
-Bu proje [MIT Lisansı](LICENSE) altında açık kaynak olarak paylaşılmıştır.
