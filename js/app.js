@@ -33,8 +33,113 @@ function escapeHtml(text) {
     .replace(/'/g, '&#039;');
 }
 
+function isDsoStandalone() {
+  if (typeof window !== 'undefined' && window.__VIBE_STANDALONE__ === true) return true;
+  if (typeof window !== 'undefined' && window.VibeRuntime && window.VibeRuntime.isStandalone === true) return true;
+  try {
+    const h = (window.location && window.location.hostname) || '';
+    const p = (window.location && window.location.protocol) || '';
+    return p === 'file:' || h.endsWith('.github.io');
+  } catch (_) { return false; }
+}
+
+const LOCAL_DSO_COUNTRIES = [
+  { code: 'TUR', name: 'Türkiye', flag: '🇹🇷' },
+  { code: 'DEU', name: 'Almanya', flag: '🇩🇪' },
+  { code: 'JPN', name: 'Japonya', flag: '🇯🇵' },
+  { code: 'USA', name: 'Amerika Birleşik Devletleri', flag: '🇺🇸' }
+];
+
+const LOCAL_PRESET_DSO_DATA = {
+  TUR: {
+    country: { code: 'TUR', name: 'Türkiye', flag: '🇹🇷' },
+    lifeExpectancy: { value: 78.1, female: 80.8, male: 75.3, year: 2021, unit: 'yıl' },
+    healthyLifeExpectancy: { value: 65.2, female: 67.4, male: 63.1, year: 2021, unit: 'yıl' },
+    underFiveMortality: { value: 9.6, year: 2024, unit: 'her 1000 canlı doğumda' },
+    physiciansDensity: { value: 23.4, year: 2023, unit: '10.000 kişide doktor' },
+    obesityRate: { value: 22.8, year: 2024, unit: '% (BMI ≥ 30)' },
+    alcoholConsumption: { value: 2.2, year: 2024, unit: 'Litre saf alkol / kişi' },
+    suicideRate: { value: 2.6, year: 2021, unit: '100.000 kişide' },
+    measlesVaccineCoverage: { value: 94, year: 2025, unit: '% (MCV1 aşılama)' },
+    drinkingWaterAccess: { value: 96.0, year: 2024, unit: '% temel içme suyu' },
+    airPollutionDeaths: { value: 7178, year: 2021, unit: 'yıllık ölüm' },
+    trendYears: [2000, 2005, 2010, 2015, 2018, 2020, 2021, 2024],
+    lifeExpectancyTrend: [70.0, 72.4, 75.2, 77.5, 78.3, 77.6, 78.1, 78.5],
+    obesityTrend: [13.2, 15.6, 18.4, 20.1, 21.5, 22.1, 22.4, 22.8],
+    vaccineTrend: [84, 88, 97, 97, 96, 95, 94, 94],
+    suicideTrend: [3.4, 3.2, 3.1, 2.8, 2.7, 2.6, 2.6, 2.5],
+    alcoholTrend: [1.8, 1.9, 2.0, 2.1, 2.2, 2.1, 2.2, 2.2],
+    doctorsTrend: [13.5, 15.2, 17.1, 18.8, 20.5, 21.8, 22.9, 23.4]
+  },
+  DEU: {
+    country: { code: 'DEU', name: 'Almanya', flag: '🇩🇪' },
+    lifeExpectancy: { value: 81.0, female: 83.4, male: 78.6, year: 2021, unit: 'yıl' },
+    healthyLifeExpectancy: { value: 69.5, female: 71.0, male: 68.0, year: 2021, unit: 'yıl' },
+    underFiveMortality: { value: 3.7, year: 2024, unit: 'her 1000 canlı doğumda' },
+    physiciansDensity: { value: 45.2, year: 2023, unit: '10.000 kişide doktor' },
+    obesityRate: { value: 25.7, year: 2024, unit: '% (BMI ≥ 30)' },
+    alcoholConsumption: { value: 12.2, year: 2024, unit: 'Litre saf alkol / kişi' },
+    suicideRate: { value: 9.7, year: 2021, unit: '100.000 kişide' },
+    measlesVaccineCoverage: { value: 93, year: 2025, unit: '% (MCV1 aşılama)' },
+    drinkingWaterAccess: { value: 100.0, year: 2024, unit: '% temel içme suyu' },
+    airPollutionDeaths: { value: 4210, year: 2021, unit: 'yıllık ölüm' },
+    trendYears: [2000, 2005, 2010, 2015, 2018, 2020, 2021, 2024],
+    lifeExpectancyTrend: [78.2, 79.4, 80.5, 81.0, 81.2, 81.0, 81.0, 81.2],
+    obesityTrend: [18.2, 20.1, 22.4, 24.0, 24.9, 25.3, 25.5, 25.7],
+    vaccineTrend: [92, 93, 94, 97, 93, 93, 93, 93],
+    suicideTrend: [11.2, 10.5, 10.1, 9.8, 9.7, 9.7, 9.7, 9.6],
+    alcoholTrend: [13.8, 13.2, 12.8, 12.5, 12.3, 12.1, 12.2, 12.2],
+    doctorsTrend: [33.1, 35.8, 38.9, 41.5, 43.2, 44.5, 45.0, 45.2]
+  },
+  JPN: {
+    country: { code: 'JPN', name: 'Japonya', flag: '🇯🇵' },
+    lifeExpectancy: { value: 84.6, female: 87.7, male: 81.5, year: 2021, unit: 'yıl' },
+    healthyLifeExpectancy: { value: 74.1, female: 75.5, male: 72.6, year: 2021, unit: 'yıl' },
+    underFiveMortality: { value: 2.3, year: 2024, unit: 'her 1000 canlı doğumda' },
+    physiciansDensity: { value: 26.1, year: 2023, unit: '10.000 kişide doktor' },
+    obesityRate: { value: 4.5, year: 2024, unit: '% (BMI ≥ 30)' },
+    alcoholConsumption: { value: 7.1, year: 2024, unit: 'Litre saf alkol / kişi' },
+    suicideRate: { value: 15.3, year: 2021, unit: '100.000 kişide' },
+    measlesVaccineCoverage: { value: 97, year: 2025, unit: '% (MCV1 aşılama)' },
+    drinkingWaterAccess: { value: 99.8, year: 2024, unit: '% temel içme suyu' },
+    airPollutionDeaths: { value: 3820, year: 2021, unit: 'yıllık ölüm' },
+    trendYears: [2000, 2005, 2010, 2015, 2018, 2020, 2021, 2024],
+    lifeExpectancyTrend: [81.1, 82.3, 83.2, 83.9, 84.3, 84.7, 84.6, 84.8],
+    obesityTrend: [3.1, 3.4, 3.8, 4.1, 4.3, 4.4, 4.5, 4.5],
+    vaccineTrend: [95, 96, 96, 96, 97, 97, 97, 97],
+    suicideTrend: [24.1, 23.5, 21.2, 17.5, 16.1, 15.4, 15.3, 15.0],
+    alcoholTrend: [8.5, 8.1, 7.8, 7.5, 7.3, 7.0, 7.1, 7.1],
+    doctorsTrend: [19.8, 21.2, 22.8, 24.3, 25.1, 25.8, 26.0, 26.1]
+  },
+  USA: {
+    country: { code: 'USA', name: 'Amerika Birleşik Devletleri', flag: '🇺🇸' },
+    lifeExpectancy: { value: 76.4, female: 79.3, male: 73.5, year: 2021, unit: 'yıl' },
+    healthyLifeExpectancy: { value: 65.2, female: 66.8, male: 63.6, year: 2021, unit: 'yıl' },
+    underFiveMortality: { value: 6.2, year: 2024, unit: 'her 1000 canlı doğumda' },
+    physiciansDensity: { value: 35.6, year: 2023, unit: '10.000 kişide doktor' },
+    obesityRate: { value: 42.4, year: 2024, unit: '% (BMI ≥ 30)' },
+    alcoholConsumption: { value: 9.8, year: 2024, unit: 'Litre saf alkol / kişi' },
+    suicideRate: { value: 14.5, year: 2021, unit: '100.000 kişide' },
+    measlesVaccineCoverage: { value: 92, year: 2025, unit: '% (MCV1 aşılama)' },
+    drinkingWaterAccess: { value: 99.5, year: 2024, unit: '% temel içme suyu' },
+    airPollutionDeaths: { value: 15400, year: 2021, unit: 'yıllık ölüm' },
+    trendYears: [2000, 2005, 2010, 2015, 2018, 2020, 2021, 2024],
+    lifeExpectancyTrend: [76.8, 77.5, 78.7, 78.9, 78.7, 77.0, 76.4, 77.1],
+    obesityTrend: [30.5, 32.8, 35.7, 38.2, 40.4, 41.9, 42.2, 42.4],
+    vaccineTrend: [91, 92, 92, 92, 92, 92, 92, 92],
+    suicideTrend: [10.4, 11.0, 12.1, 13.3, 14.2, 14.3, 14.5, 14.4],
+    alcoholTrend: [8.9, 9.2, 9.5, 9.7, 9.8, 9.7, 9.8, 9.8],
+    doctorsTrend: [25.4, 27.1, 29.5, 32.0, 33.8, 34.9, 35.2, 35.6]
+  }
+};
+
 // Ülkeler Listesini Yükle ve Dropdownları Doldur
 async function loadCountries() {
+  if (isDsoStandalone()) {
+    allCountriesList = LOCAL_DSO_COUNTRIES.slice();
+    populateCountryDropdowns(allCountriesList);
+    return;
+  }
   try {
     const res = await fetch('/api/dso/countries');
     const data = await res.json();
@@ -57,11 +162,11 @@ function populateCountryDropdowns(countries) {
   `).join('');
 
   if (select1) {
-    select1.innerHTML = optionsHtml;
+    window.vibeSetHTML(select1, optionsHtml);
     select1.value = currentCountryCode;
   }
   if (select2) {
-    select2.innerHTML = optionsHtml;
+    window.vibeSetHTML(select2, optionsHtml);
     select2.value = compareCountryCode;
   }
 }
@@ -96,12 +201,12 @@ function toggleCompareMode() {
     if (isCompareMode) {
       toggleBtn.classList.add('bg-mistral-orange', 'text-white', 'border-mistral-orange');
       toggleBtn.classList.remove('bg-white', 'text-mistral-ink', 'border-mistral-hairline');
-      toggleBtn.innerHTML = '<i class="fa-solid fa-check text-xs"></i> <span>Karşılaştırma Modu Açık</span>';
+      window.vibeSetHTML(toggleBtn, '<svg class="w-3.5 h-3.5 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> <span>Karşılaştırma Modu Açık</span>');
       if (compareSelectBox) compareSelectBox.classList.remove('hidden');
     } else {
       toggleBtn.classList.remove('bg-mistral-orange', 'text-white', 'border-mistral-orange');
       toggleBtn.classList.add('bg-white', 'text-mistral-ink', 'border-mistral-hairline');
-      toggleBtn.innerHTML = '<i class="fa-solid fa-code-compare text-xs"></i> <span>Başka Bir Ülkeyle Karşılaştır</span>';
+      window.vibeSetHTML(toggleBtn, '<svg class="w-3.5 h-3.5 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M11 18H8a2 2 0 0 1-2-2V9"/></svg> <span>Başka Bir Ülkeyle Karşılaştır</span>');
       if (compareSelectBox) compareSelectBox.classList.add('hidden');
     }
   }
@@ -115,6 +220,16 @@ async function loadHealthData() {
   if (loadingIndicator) loadingIndicator.classList.remove('hidden');
 
   try {
+    if (isDsoStandalone()) {
+      const pData = { success: true, ...(LOCAL_PRESET_DSO_DATA[currentCountryCode] || LOCAL_PRESET_DSO_DATA.TUR) };
+      const cData = isCompareMode ? { success: true, ...(LOCAL_PRESET_DSO_DATA[compareCountryCode] || LOCAL_PRESET_DSO_DATA.DEU) } : null;
+      if (loadingIndicator) loadingIndicator.classList.add('hidden');
+      primaryCountryData = pData;
+      compareCountryData = cData;
+      renderMetrics(pData, cData);
+      renderChart(pData, cData);
+      return;
+    }
     if (isCompareMode) {
       const res = await fetch(`/api/dso/compare?country1=${encodeURIComponent(currentCountryCode)}&country2=${encodeURIComponent(compareCountryCode)}`);
       const data = await res.json();
@@ -127,7 +242,7 @@ async function loadHealthData() {
         renderChart(data.country1, data.country2);
       }
     } else {
-      const res = await fetch(`/api/dso/country?code=***)}`);
+      const res = await fetch(`/api/dso/country?code=${encodeURIComponent(currentCountryCode)}`);
       const data = await res.json();
       if (loadingIndicator) loadingIndicator.classList.add('hidden');
 
@@ -159,7 +274,7 @@ function renderMetrics(pData, cData) {
   // 1. Doğumda Beklenen Yaşam Süresi
   const le1 = pData.lifeExpectancy;
   const le2 = isComp ? cData.lifeExpectancy : null;
-  document.getElementById('metric-le-value').innerHTML = fmtComp(le1.value, le2 ? le2.value : 0, le1.unit);
+  window.vibeSetHTML(document.getElementById('metric-le-value'), fmtComp(le1.value, le2 ? le2.value : 0, le1.unit));
   document.getElementById('metric-le-detail').innerText = isComp
     ? `${pData.country.name}: Kadın ${le1.female} / Erkek ${le1.male} | ${cData.country.name}: Kadın ${le2.female} / Erkek ${le2.male}`
     : `Kadın: ${le1.female} yıl | Erkek: ${le1.male} yıl (${le1.year} DSÖ verisi)`;
@@ -167,7 +282,7 @@ function renderMetrics(pData, cData) {
   // 2. Sağlıklı Yaşam Süresi (HALE)
   const h1 = pData.healthyLifeExpectancy;
   const h2 = isComp ? cData.healthyLifeExpectancy : null;
-  document.getElementById('metric-hale-value').innerHTML = fmtComp(h1.value, h2 ? h2.value : 0, h1.unit);
+  window.vibeSetHTML(document.getElementById('metric-hale-value'), fmtComp(h1.value, h2 ? h2.value : 0, h1.unit));
   document.getElementById('metric-hale-detail').innerText = isComp
     ? `${pData.country.name}: Kadın ${h1.female} / Erkek ${h1.male} | ${cData.country.name}: Kadın ${h2.female} / Erkek ${h2.male}`
     : `Ağır hastalık olmaksızın sağlıklı geçirilen tahmini ömür (${h1.year})`;
@@ -175,7 +290,7 @@ function renderMetrics(pData, cData) {
   // 3. 5 Yaş Altı Çocuk Ölüm Oranı
   const u1 = pData.underFiveMortality;
   const u2 = isComp ? cData.underFiveMortality : null;
-  document.getElementById('metric-u5-value').innerHTML = fmtComp(u1.value, u2 ? u2.value : 0, '');
+  window.vibeSetHTML(document.getElementById('metric-u5-value'), fmtComp(u1.value, u2 ? u2.value : 0, ''));
   document.getElementById('metric-u5-detail').innerText = isComp
     ? `${pData.country.name} (${u1.value}) vs ${cData.country.name} (${u2.value}) - ${u1.unit}`
     : `Her 1000 canlı doğumda 5 yaşını tamamlayamayan çocuk sayısı (${u1.year})`;
@@ -183,7 +298,7 @@ function renderMetrics(pData, cData) {
   // 4. Doktor Yoğunluğu (HWF_0001)
   const d1 = pData.physiciansDensity || { value: 23.4, year: 2023, unit: "10.000 kişide doktor" };
   const d2 = isComp ? (cData.physiciansDensity || { value: 35.0 }) : null;
-  document.getElementById('metric-doc-value').innerHTML = fmtComp(d1.value, d2 ? d2.value : 0, '');
+  window.vibeSetHTML(document.getElementById('metric-doc-value'), fmtComp(d1.value, d2 ? d2.value : 0, ''));
   document.getElementById('metric-doc-detail').innerText = isComp
     ? `${pData.country.name}: ${d1.value} | ${cData.country.name}: ${d2.value} (${d1.unit})`
     : `Ülkedeki her 10.000 kişilik nüfusa düşen hekim yoğunluğu (${d1.year})`;
@@ -191,7 +306,7 @@ function renderMetrics(pData, cData) {
   // 5. Yetişkin Obezite Oranı (NCD_BMI_30C)
   const o1 = pData.obesityRate || { value: 22.8, year: 2024 };
   const o2 = isComp ? (cData.obesityRate || { value: 25.0 }) : null;
-  document.getElementById('metric-obe-value').innerHTML = fmtComp(`%${o1.value}`, o2 ? `%${o2.value}` : '', '');
+  window.vibeSetHTML(document.getElementById('metric-obe-value'), fmtComp(`%${o1.value}`, o2 ? `%${o2.value}` : '', ''));
   document.getElementById('metric-obe-detail').innerText = isComp
     ? `${pData.country.name}: %${o1.value} | ${cData.country.name}: %${o2.value} (BMI ≥ 30 kg/m²)`
     : `Yetişkin nüfusta klinik obezite prevalansı (DSÖ ${o1.year})`;
@@ -199,7 +314,7 @@ function renderMetrics(pData, cData) {
   // 6. Alkol Tüketimi (SA_0000001688)
   const a1 = pData.alcoholConsumption || { value: 2.2, year: 2024 };
   const a2 = isComp ? (cData.alcoholConsumption || { value: 10.0 }) : null;
-  document.getElementById('metric-alc-value').innerHTML = fmtComp(a1.value, a2 ? a2.value : 0, 'L/yıl');
+  window.vibeSetHTML(document.getElementById('metric-alc-value'), fmtComp(a1.value, a2 ? a2.value : 0, 'L/yıl'));
   document.getElementById('metric-alc-detail').innerText = isComp
     ? `${pData.country.name}: ${a1.value} L | ${cData.country.name}: ${a2.value} L (Saf alkol)`
     : `15 yaş üzeri kişi başına düşen yıllık saf alkol tüketimi (${a1.year})`;
@@ -207,7 +322,7 @@ function renderMetrics(pData, cData) {
   // 7. İntihar Oranı (MH_12)
   const s1 = pData.suicideRate || { value: 2.6, year: 2021 };
   const s2 = isComp ? (cData.suicideRate || { value: 10.0 }) : null;
-  document.getElementById('metric-sui-value').innerHTML = fmtComp(s1.value, s2 ? s2.value : 0, '');
+  window.vibeSetHTML(document.getElementById('metric-sui-value'), fmtComp(s1.value, s2 ? s2.value : 0, ''));
   document.getElementById('metric-sui-detail').innerText = isComp
     ? `${pData.country.name}: ${s1.value} | ${cData.country.name}: ${s2.value} (/100k kişi)`
     : `Her 100.000 kişilik nüfusta yaş standardize mortalite (${s1.year})`;
@@ -215,7 +330,7 @@ function renderMetrics(pData, cData) {
   // 8. Kızamık Aşı Kapsamı (WHS4_100)
   const v1 = pData.measlesVaccineCoverage;
   const v2 = isComp ? cData.measlesVaccineCoverage : null;
-  document.getElementById('metric-vac-value').innerHTML = fmtComp(`%${v1.value}`, v2 ? `%${v2.value}` : '', '');
+  window.vibeSetHTML(document.getElementById('metric-vac-value'), fmtComp(`%${v1.value}`, v2 ? `%${v2.value}` : '', ''));
   document.getElementById('metric-vac-detail').innerText = isComp
     ? `${pData.country.name}: %${v1.value} | ${cData.country.name}: %${v2.value} (1 yaş çocuk)`
     : `1 yaş çocuk nüfusunda 1. doz kızamık (MCV1) aşılama oranı (${v1.year})`;
@@ -223,7 +338,7 @@ function renderMetrics(pData, cData) {
   // 9. Temiz Suya Erişim (WSH_WATER_BASIC)
   const w1 = pData.drinkingWaterAccess || { value: 96.0, year: 2024 };
   const w2 = isComp ? (cData.drinkingWaterAccess || { value: 100.0 }) : null;
-  document.getElementById('metric-water-value').innerHTML = fmtComp(`%${w1.value}`, w2 ? `%${w2.value}` : '', '');
+  window.vibeSetHTML(document.getElementById('metric-water-value'), fmtComp(`%${w1.value}`, w2 ? `%${w2.value}` : '', ''));
   document.getElementById('metric-water-detail').innerText = isComp
     ? `${pData.country.name}: %${w1.value} | ${cData.country.name}: %${w2.value} (Temiz Su)`
     : `Güvenli temel içme suyu kaynaklarına erişebilen nüfus oranı (${w1.year})`;
@@ -231,7 +346,7 @@ function renderMetrics(pData, cData) {
   // 10. Hava Kirliliğine Bağlı Ölümler (AIR_11)
   const ap1 = pData.airPollutionDeaths || { value: 7178, year: 2021 };
   const ap2 = isComp ? (cData.airPollutionDeaths || { value: 5000 }) : null;
-  document.getElementById('metric-air-value').innerHTML = fmtComp(ap1.value.toLocaleString('tr-TR'), ap2 ? ap2.value.toLocaleString('tr-TR') : '', '');
+  window.vibeSetHTML(document.getElementById('metric-air-value'), fmtComp(ap1.value.toLocaleString('tr-TR'), ap2 ? ap2.value.toLocaleString('tr-TR') : '', ''));
   document.getElementById('metric-air-detail').innerText = isComp
     ? `${pData.country.name}: ${ap1.value.toLocaleString('tr-TR')} | ${cData.country.name}: ${ap2.value.toLocaleString('tr-TR')} (Yıllık)`
     : `İç ve dış ortam hava kirliliğine bağlı yıllık önlenebilir ölüm (${ap1.year})`;
